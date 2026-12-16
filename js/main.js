@@ -68,16 +68,23 @@ const fmt = n => n.toLocaleString('ru-RU').replace(/ /g, ' ') + ' с';
    THREE
    ========================================================= */
 const canvas = $('#scene');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-renderer.setSize(innerWidth, innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
+// Без WebGL (старые устройства, выключенное ускорение) сайт работает в статичном режиме с рендерами пачек
+let renderer = null;
+try {
+  const test = document.createElement('canvas');
+  if (test.getContext('webgl2') || test.getContext('webgl')) renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+} catch (e) { renderer = null; }
+const NOGL = !renderer;
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+}
 
 const scene = new THREE.Scene();
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+if (renderer) scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
 scene.environmentIntensity = V.dark.env;
 scene.environmentRotation = new THREE.Euler(0, -.6, 0);
 
@@ -341,6 +348,7 @@ function renderContent(key) {
     .map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   drawCurve(key);
   $$('.price').forEach(p => p.classList.toggle('on', p.dataset.v === key));
+  if (NOGL) updateStatic(key);
   requestAnimationFrame(fillBars);
 }
 function fillBars() { if (!barsSeen) return; $$('#bars .bar__t i').forEach((el, i) => { el.style.width = V[current].bars[i][1] * 10 + '%'; }); }
@@ -531,7 +539,8 @@ async function init() {
 
   splitWords();
   const fontsP = Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]);
-  await loadBags(l => show(Math.round((l.classic + l.dark + l.exotic) / 3 * 92)));
+  if (NOGL) setupStatic();
+  else await Promise.race([loadBags(l => show(Math.round((l.classic + l.dark + l.exotic) / 3 * 92))), new Promise(r => setTimeout(r, 30000))]);
   await fontsP;
 
   let saved = 'dark'; try { saved = localStorage.getItem('buragoz.v') || 'dark'; } catch (e) { }
@@ -545,9 +554,8 @@ async function init() {
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
   }
-  renderer.compile(scene, camera);
-  gsap.ticker.add(frame);
-  sectionAnims(); setLineupCSS(); buildTimeline(); ScrollTrigger.refresh();
+  if (!NOGL) { renderer.compile(scene, camera); gsap.ticker.add(frame); }
+  sectionAnims(); setLineupCSS(); if (!NOGL) buildTimeline(); ScrollTrigger.refresh();
   movePill();
 
   show(100);
@@ -563,11 +571,18 @@ async function init() {
     .from('#bigWord', { letterSpacing: '.4em', duration: 1.8, ease: 'expo.out' }, .6);
 }
 
+function setupStatic() {
+  document.documentElement.classList.add('nogl');
+  $('#hero').insertAdjacentHTML('afterbegin', '<img class="still still--hero" alt="Пачка кофе Buragoz" src="img/studio-dark.webp">');
+  $('#lineup').insertAdjacentHTML('beforebegin', '<img class="still still--col" alt="Три пачки Buragoz: Classic, Dark и Exotic" src="img/collection.jpg">');
+}
+function updateStatic(key) { const im = $('.still--hero'); if (im) im.src = `img/studio-${key}.webp`; }
+
 let rT;
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight); setLineupCSS(); movePill();
-  clearTimeout(rT); rT = setTimeout(() => { buildTimeline(); ScrollTrigger.refresh(); }, 250);
+  if (renderer) renderer.setSize(innerWidth, innerHeight); setLineupCSS(); movePill();
+  clearTimeout(rT); rT = setTimeout(() => { if (!NOGL) buildTimeline(); ScrollTrigger.refresh(); }, 250);
 });
 
 init();

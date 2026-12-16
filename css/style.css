@@ -278,3 +278,10 @@ html[data-variant="classic"] .map{background:#e7cfa3}
   .price .sw{grid-row:1 / span 2;width:40px;height:40px}
 }
 @media (prefers-reduced-motion:reduce){.grain,.map__pulse,.loader__mark span{animation:none}}
+/* статичный режим без WebGL */
+.still{display:block;border-radius:24px;border:1px solid var(--line);object-fit:cover}
+.still--hero{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);height:min(58vh,620px);aspect-ratio:4/5;z-index:-1}
+.still--col{width:min(900px,100%);height:auto;margin:20px auto}
+.nogl .lineup{display:none}
+.nogl #scene{display:none}
+@media (max-width:900px){.still--hero{top:36%;height:40vh}}
