@@ -585,4 +585,4 @@ addEventListener('resize', () => {
   clearTimeout(rT); rT = setTimeout(() => { if (!NOGL) buildTimeline(); ScrollTrigger.refresh(); }, 250);
 });
 
-init().catch(e => { console.error(e); const p = $('#loaderPct'); if (p) p.textContent = 'ERR init: ' + (e && e.message); });
+init().catch(e => { console.error(e); const l = $('#loader'); if (l) l.remove(); });
