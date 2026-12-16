@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru" data-variant="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buragoz — кофе с характером</title>
+<meta name="claude:search" content="Учебный 3D-лендинг вымышленного кофейного бренда Buragoz. Три пачки Dark, Classic и Exotic вращаются и выстраиваются в коллекцию при прокрутке, из них вылетают зёрна, сорт переключается с перекраской всей страницы. Есть корзина, контакты и адрес обжарочной. Премиальный стиль упаковки: чёрный с медью, крафт с кремом, изумруд с золотом.">
+<meta name="description" content="Buragoz: свежеобжаренный кофе трёх характеров. Dark, Classic и Exotic. Обжариваем по средам в Бишкеке.">
+<meta name="theme-color" content="#0d0c0c">
+<meta property="og:image" content="img/collection.jpg">
+<link rel="artifact-thumbnail" href="img/collection.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314110f'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' text-anchor='middle' fill='%23e39a68'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.js",
+  "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+
+<div class="loader" id="loader">
+  <div class="loader__mark"><span>B</span><span>U</span><span>R</span><span>A</span><span>G</span><span>O</span><span>Z</span></div>
+  <div class="loader__bar"><i id="loaderBar"></i></div>
+  <div class="loader__pct" id="loaderPct">Загружаем пачки · 0%</div>
+</div>
+
+<div class="backdrop" aria-hidden="true">
+  <div class="backdrop__word" id="bigWord">BURAGOZ</div>
+</div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="flash" id="flash" aria-hidden="true"></div>
+<div class="wipe" id="wipe" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <a href="#hero" class="logo" aria-label="Buragoz, на главную">BURAGOZ</a>
+  <nav class="nav">
+    <a href="#collection">Коллекция</a>
+    <a href="#taste">Вкус</a>
+    <a href="#origin">Происхождение</a>
+    <a href="#roast">Обжарка</a>
+    <a href="#contacts">Контакты</a>
+  </nav>
+  <div class="switch" role="radiogroup" aria-label="Сорт">
+    <i class="switch__pill" aria-hidden="true"></i>
+    <button role="radio" data-v="dark" aria-checked="true">Dark</button>
+    <button role="radio" data-v="classic" aria-checked="false">Classic</button>
+    <button role="radio" data-v="exotic" aria-checked="false">Exotic</button>
+  </div>
+  <button class="cartbtn" id="cartBtn" aria-label="Корзина">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+    <b id="cartCount">0</b>
+  </button>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="sec hero" id="hero">
+    <div class="hero__left">
+      <p class="eyebrow">Свежая обжарка · партия 047</p>
+      <h1 class="title split">Кофе, который<br><em>помнит огонь</em></h1>
+    </div>
+    <div class="hero__right">
+      <p class="lead">Три характера одного ремесла. Обжариваем малыми партиями по средам и отправляем в четверг, пока зерно ещё дышит.</p>
+      <div class="row">
+        <a href="#shop" class="btn btn--fill magnet">Выбрать пачку</a>
+        <a href="#collection" class="btn btn--ghost magnet">Коллекция</a>
+      </div>
+    </div>
+    <div class="scroll-hint"><span></span></div>
+  </section>
+
+  <!-- COLLECTION -->
+  <section class="sec collection" id="collection">
+    <div class="collection__head">
+      <p class="eyebrow">Коллекция · 3 сорта</p>
+      <h2 class="h2 split">Три пачки, три <em>характера</em></h2>
+    </div>
+    <div class="lineup" id="lineup">
+      <button class="pick" data-v="classic" style="--k:-1"><span class="pick__name">Classic</span><span class="pick__txt">Орех и молочный шоколад</span><span class="pick__go">Выбрать</span></button>
+      <button class="pick" data-v="dark" style="--k:0"><span class="pick__name">Dark</span><span class="pick__txt">Горький шоколад и кедр</span><span class="pick__go">Выбрать</span></button>
+      <button class="pick" data-v="exotic" style="--k:1"><span class="pick__name">Exotic</span><span class="pick__txt">Жасмин и спелый персик</span><span class="pick__go">Выбрать</span></button>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-hidden="true"><div class="marquee__track" id="marquee"></div></div>
+
+  <!-- BURST -->
+  <section class="sec burst" id="burst">
+    <div class="burst__txt">
+      <p class="eyebrow">Внутри каждой пачки</p>
+      <h2 class="h2 big split">≈ 2 000 зёрен,<br>одна <em>обжарка</em></h2>
+    </div>
+    <div class="burst__facts">
+      <div><b class="count" data-to="250">0</b><span>грамм зерна</span></div>
+      <div><b class="count" data-to="72">0</b><span>часа отдыха после обжарки</span></div>
+      <div><b class="count" data-to="8">0</b><span>отверстий в клапане</span></div>
+    </div>
+  </section>
+
+  <!-- TASTE -->
+  <section class="sec taste" id="taste">
+    <div class="panel panel--left">
+      <p class="eyebrow">Профиль вкуса</p>
+      <h2 class="h2 swap" data-k="tasteTitle"></h2>
+      <p class="lead swap" data-k="tasteText"></p>
+      <ul class="notes swap" id="notes"></ul>
+      <div class="bars" id="bars"></div>
+    </div>
+  </section>
+
+  <!-- ORIGIN -->
+  <section class="sec origin" id="origin">
+    <div class="panel panel--right">
+      <p class="eyebrow">Происхождение</p>
+      <h2 class="h2 swap" data-k="originTitle"></h2>
+      <figure class="photo swap">
+        <img id="originImg" src="img/origin-dark.webp" alt="" width="1280" height="720" loading="lazy">
+        <figcaption id="originCap"></figcaption>
+      </figure>
+      <p class="lead swap" data-k="originText"></p>
+      <dl class="facts swap" id="originFacts"></dl>
+    </div>
+  </section>
+
+  <!-- ROAST -->
+  <section class="sec roast" id="roast">
+    <div class="panel panel--left">
+      <p class="eyebrow">Профиль обжарки</p>
+      <h2 class="h2 swap" data-k="roastTitle"></h2>
+      <figure class="curve">
+        <svg viewBox="0 0 600 300" id="curveSvg" aria-label="Кривая температуры зерна во время обжарки">
+          <g class="curve__grid"></g>
+          <path class="curve__ror" d=""/>
+          <path class="curve__bt" d=""/>
+          <circle class="curve__fc" r="6"/>
+          <text class="curve__fcl">первый крэк</text>
+          <circle class="curve__drop" r="7"/>
+          <text class="curve__dropl"></text>
+        </svg>
+        <figcaption><span class="lg"></span>температура зерна <span class="lg lg--ror"></span>скорость нагрева</figcaption>
+      </figure>
+      <dl class="facts facts--row" id="roastFacts"></dl>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section class="sec shop" id="shop">
+    <div class="panel panel--right">
+      <p class="eyebrow">Обжарка в среду, у вас в пятницу</p>
+      <h2 class="h2 split">Заберите свой <em>характер</em></h2>
+      <div class="prices" id="prices"></div>
+      <p class="note">Подписка на 3 пачки в месяц: −15% и бесплатная доставка по Бишкеку.</p>
+    </div>
+  </section>
+
+  <!-- CONTACTS -->
+  <section class="sec contacts" id="contacts">
+    <div class="contacts__grid">
+      <div class="contacts__head">
+        <p class="eyebrow">Обжарочная и кофейня</p>
+        <h2 class="h2 split">Заходите<br>на <em>запах</em></h2>
+        <p class="lead">Обжариваем по средам с 9 утра. В эти часы в мастерской пахнет так, что прохожие заходят спросить, что случилось.</p>
+      </div>
+      <dl class="cinfo">
+        <div><dt>Адрес</dt><dd>Бишкек, ул. Киевская, 148<br><small>вход со двора, красная дверь</small></dd></div>
+        <div><dt>Часы</dt><dd>Пн–Сб 08:00–20:00<br><small>воскресенье: выходной</small></dd></div>
+        <div><dt>Почта</dt><dd><a href="mailto:hello@buragoz.kg">hello@buragoz.kg</a><br><small>опт: b2b@buragoz.kg</small></dd></div>
+        <div><dt>Телефон</dt><dd><a href="tel:+996555014800">+996 555 01-48-00</a><br><small>WhatsApp и Telegram</small></dd></div>
+      </dl>
+      <form class="cform" id="cform" novalidate>
+        <h3>Напишите нам</h3>
+        <label><span>Имя</span><input name="name" required autocomplete="name"></label>
+        <label><span>Почта</span><input name="email" type="email" required autocomplete="email"></label>
+        <label><span>Сообщение</span><textarea name="msg" rows="3" required></textarea></label>
+        <button class="btn btn--fill" type="submit">Отправить</button>
+        <p class="cform__ok" hidden>Спасибо! Это демо-сайт, письмо никуда не ушло, но нам приятно, что вы дочитали.</p>
+      </form>
+      <div class="map" aria-label="Схема проезда">
+        <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice">
+          <g class="map__streets">
+            <path d="M-10 70 L410 60"/><path d="M-10 150 L410 160"/><path d="M90 -10 L110 230"/><path d="M260 -10 L250 230"/><path d="M-10 20 L180 230" class="thin"/><path d="M330 -10 L410 120" class="thin"/>
+          </g>
+          <text x="120" y="54">ул. Киевская</text><text x="120" y="182">ул. Токтогула</text>
+          <circle cx="180" cy="66" r="26" class="map__pulse"/><circle cx="180" cy="66" r="9" class="map__pin"/>
+          <text x="196" y="100" class="map__lbl">BURAGOZ</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__big">BURAGOZ</div>
+  <div class="foot__row">
+    <span>© 2026 Buragoz Roasters · Бишкек</span>
+    <span><a href="mailto:hello@buragoz.kg">hello@buragoz.kg</a></span>
+    <span>Учебный проект: бренд, адрес и цены вымышлены</span>
+  </div>
+</footer>
+
+<!-- CART -->
+<div class="cart" id="cart" aria-hidden="true">
+  <div class="cart__shade" data-close></div>
+  <aside class="cart__panel" role="dialog" aria-label="Корзина" aria-modal="true">
+    <div class="cart__head"><h3>Корзина</h3><button class="x" data-close aria-label="Закрыть">✕</button></div>
+    <div class="cart__body" id="cartBody"></div>
+    <div class="cart__foot" id="cartFoot"></div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
