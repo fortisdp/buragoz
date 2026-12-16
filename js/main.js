@@ -84,7 +84,7 @@ if (renderer) {
 }
 
 const scene = new THREE.Scene();
-if (renderer) scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+if (renderer) try { scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; } catch (e) { console.warn(e); }
 scene.environmentIntensity = V.dark.env;
 scene.environmentRotation = new THREE.Euler(0, -.6, 0);
 
@@ -585,4 +585,4 @@ addEventListener('resize', () => {
   clearTimeout(rT); rT = setTimeout(() => { if (!NOGL) buildTimeline(); ScrollTrigger.refresh(); }, 250);
 });
 
-init();
+init().catch(e => { console.error(e); const p = $('#loaderPct'); if (p) p.textContent = 'ERR init: ' + (e && e.message); });
